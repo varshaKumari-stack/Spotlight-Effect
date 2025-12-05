@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spotlight Video with Sound</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #000;
+      }
+      .box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #000;
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        background: #000;
+      }
+      .spotlight {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 200px at var(--x, 50%) var(--y, 50%),
+          transparent 0%,
+          rgb(0, 0, 0) 50%
+        );
+        transition: all 0.3s;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <video src="./video.mp4"></video>
+      <div class="spotlight"></div>
+    </div>
+
+    <script>
+      let video = document.querySelector("video");
+      let box = document.querySelector(".box");
+
+      box.addEventListener("mousemove", function (e) {
+        // Update spotlight position
+        box.style.setProperty(
+          "--x",
+          e.clientX - box.getBoundingClientRect().left + "px"
+        );
+        box.style.setProperty(
+          "--y",
+          e.clientY - box.getBoundingClientRect().top + "px"
+        );
+
+        // Restart video with sound on every mouse move
+        video.currentTime = 0;
+        video.play().catch((err) => {
+          // Some browsers may block autoplay until first user gesture
+          console.log("Autoplay blocked:", err);
+        });
+      });
+
+      box.addEventListener("mouseleave", function () {
+        video.pause();
+      });
+    </script>
+  </body>
+</html>
